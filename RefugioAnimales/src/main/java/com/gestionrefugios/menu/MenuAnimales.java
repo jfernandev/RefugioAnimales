@@ -32,6 +32,7 @@ public class MenuAnimales {
             System.out.println("4. Modificar animal");
             System.out.println("5. Eliminar animal");
             System.out.println("6. Consultar historial médico");
+            System.out.println("7. Añadir registro médico");
             System.out.println("0. Volver al menú principal");
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
@@ -54,6 +55,9 @@ public class MenuAnimales {
                     break;
                 case 6:
                     consultarHistorial();
+                    break;
+                case 7:
+                    agregarRegistroMedico();
                     break;
                 case 0:
                     System.out.println("Volviendo al menú principal...");
@@ -298,6 +302,50 @@ public class MenuAnimales {
             System.out.println("Tratamiento: " + registro.getTratamiento());
             System.out.println("Observaciones: " + registro.getObservaciones());
             System.out.println("--------------------------------------");
+        }
+    }
+
+    // Añadir un nuevo registro al historial médico.
+    private void agregarRegistroMedico() {
+
+        System.out.println("\n========== AÑADIR REGISTRO MÉDICO ==========");
+
+        String idTexto = Entrada.leerTexto("Introduce el ID del animal: ");
+
+        if (!ObjectId.isValid(idTexto)) {
+            System.out.println("El identificador no tiene un formato válido.");
+            return;
+        }
+
+        ObjectId id = new ObjectId(idTexto);
+
+        Animal animal = animalServicio.buscarAnimal(id);
+
+        if (animal == null) {
+            System.out.println("No se ha encontrado el animal.");
+            return;
+        }
+
+        System.out.println("Animal seleccionado: " + animal.getNombre());
+
+        Date fecha = Entrada.leerFecha("Fecha del registro (dd/MM/yyyy): ");
+        String descripcion = Entrada.leerTexto("Descripción: ");
+        String tratamiento = Entrada.leerTexto("Tratamiento: ");
+        String observaciones = Entrada.leerTexto("Observaciones: ");
+
+        // Creamos el registro médico.
+        RegistroMedico registro = new RegistroMedico(
+                fecha,
+                descripcion,
+                tratamiento,
+                observaciones
+        );
+
+        // Enviamos el registro al servicio.
+        if (animalServicio.agregarRegistroMedico(id, registro)) {
+            System.out.println("Registro médico añadido correctamente.");
+        } else {
+            System.out.println("No se ha podido añadir el registro médico.");
         }
     }
 
