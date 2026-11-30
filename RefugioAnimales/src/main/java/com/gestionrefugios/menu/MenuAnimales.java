@@ -8,6 +8,7 @@ import com.gestionrefugios.utilidades.Entrada;
 import org.bson.types.ObjectId;
 
 import java.text.SimpleDateFormat;
+import java.util.Date;
 import java.util.List;
 
 public class MenuAnimales {
@@ -37,7 +38,7 @@ public class MenuAnimales {
 
             switch (opcion) {
                 case 1:
-                    System.out.println("Registro de animales pendiente de implementar.");
+                    registrarAnimal();
                     break;
 
                 case 2:
@@ -69,6 +70,67 @@ public class MenuAnimales {
             }
 
         } while (opcion != 0);
+    }
+
+    // Registrar un nuevo animal.
+    private void registrarAnimal() {
+
+        System.out.println("\n========== REGISTRAR ANIMAL ==========");
+
+        String nombre = Entrada.leerTexto("Nombre: ");
+        String especie = Entrada.leerTexto("Especie: ");
+        String raza = Entrada.leerTexto("Raza: ");
+        int edad = Entrada.leerEntero("Edad: ");
+        String sexo = Entrada.leerTexto("Sexo: ");
+        String descripcion = Entrada.leerTexto("Descripción: ");
+        Date fechaIngreso = Entrada.leerFecha("Fecha de ingreso (dd/MM/yyyy): ");
+
+        System.out.println("\nEstados disponibles:");
+        System.out.println("1. Disponible");
+        System.out.println("2. Reservado");
+        System.out.println("3. Adoptado");
+        System.out.println("4. Tratamiento");
+
+        int opcionEstado = Entrada.leerEntero("Selecciona el estado: ");
+
+        String estado;
+
+        switch (opcionEstado) {
+            case 1:
+                estado = "Disponible";
+                break;
+            case 2:
+                estado = "Reservado";
+                break;
+            case 3:
+                estado = "Adoptado";
+                break;
+            case 4:
+                estado = "Tratamiento";
+                break;
+            default:
+                System.out.println("Estado no válido.");
+                return;
+        }
+
+        // Creamos el objeto Animal con los datos introducidos.
+        Animal animal = new Animal(
+                nombre,
+                especie,
+                raza,
+                edad,
+                sexo,
+                descripcion,
+                fechaIngreso,
+                estado
+        );
+
+        // El servicio valida los datos antes de registrarlos.
+        if (animalServicio.registrarAnimal(animal)) {
+            System.out.println("Animal registrado correctamente.");
+        } else {
+            System.out.println("No se ha podido registrar el animal. Comprueba los datos.");
+        }
     }
 
     // Mostrar todos los animales registrados.
