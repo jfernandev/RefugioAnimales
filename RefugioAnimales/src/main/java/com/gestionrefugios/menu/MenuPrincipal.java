@@ -3,8 +3,10 @@ package com.gestionrefugios.menu;
 
 import com.gestionrefugios.dao.AnimalDAO;
 import com.gestionrefugios.dao.AdoptanteDAO;
+import com.gestionrefugios.dao.AdopcionDAO;
 import com.gestionrefugios.servicios.AnimalServicio;
 import com.gestionrefugios.servicios.AdoptanteServicio;
+import com.gestionrefugios.servicios.AdopcionServicio;
 import com.gestionrefugios.utilidades.ConexionMongoDB;
 import com.gestionrefugios.utilidades.Entrada;
 
@@ -12,18 +14,22 @@ public class MenuPrincipal {
 
     private final AnimalServicio animalServicio;
     private final AdoptanteServicio adoptanteServicio;
+    private final AdopcionServicio adopcionServicio;
 
     public MenuPrincipal(ConexionMongoDB conexion) {
 
-        // Inicializamos los DAO y servicios necesarios.
+        // Inicializamos los DAO.
         AnimalDAO animalDAO = new AnimalDAO(conexion.getDatabase());
         AdoptanteDAO adoptanteDAO = new AdoptanteDAO(conexion.getDatabase());
+        AdopcionDAO adopcionDAO = new AdopcionDAO(conexion.getDatabase());
 
+        // Inicializamos los servicios.
         animalServicio = new AnimalServicio(animalDAO);
         adoptanteServicio = new AdoptanteServicio(adoptanteDAO);
+        adopcionServicio = new AdopcionServicio(adopcionDAO, animalServicio);
     }
 
-    // Mostrar el menú principal de la aplicación.
+    // Mostrar el menú principal.
     public void mostrar() {
 
         int opcion;
@@ -54,7 +60,9 @@ public class MenuPrincipal {
                     break;
 
                 case 3:
-                    System.out.println("Gestión de adopciones pendiente.");
+                    MenuAdopciones menuAdopciones =
+                            new MenuAdopciones(adopcionServicio);
+                    menuAdopciones.mostrar();
                     break;
 
                 case 4:
