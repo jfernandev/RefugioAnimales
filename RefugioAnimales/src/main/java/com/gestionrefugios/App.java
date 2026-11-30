@@ -1,6 +1,7 @@
-
 package com.gestionrefugios;
 
+import com.gestionrefugios.dao.RefugioDAO;
+import com.gestionrefugios.modelo.Refugio;
 import com.gestionrefugios.utilidades.ConexionMongoDB;
 import com.mongodb.MongoException;
 
@@ -10,16 +11,27 @@ public class App {
 
         try (ConexionMongoDB conexion = new ConexionMongoDB()) {
 
-            System.out.println("Conexión con MongoDB establecida correctamente.");
+            RefugioDAO refugioDAO = new RefugioDAO(conexion.getDatabase());
 
-            System.out.println("Bases de datos disponibles:");
+            // Consultamos los datos del refugio.
+            Refugio refugio = refugioDAO.consultar();
 
-            conexion.getDatabase()
-                    .listCollectionNames()
-                    .forEach(System.out::println);
+            if (refugio != null) {
+
+                System.out.println("===== DATOS DEL REFUGIO =====");
+                System.out.println("Nombre: " + refugio.getNombre());
+                System.out.println("Fecha de apertura: " + refugio.getFechaApertura());
+                System.out.println("Dirección: " + refugio.getDireccion());
+                System.out.println("CIF: " + refugio.getCif());
+                System.out.println("Teléfono: " + refugio.getTelefono());
+                System.out.println("Email: " + refugio.getEmail());
+
+            } else {
+                System.out.println("No se han encontrado los datos del refugio.");
+            }
 
         } catch (MongoException e) {
-            System.out.println("Error al conectar con MongoDB: " + e.getMessage());
+            System.out.println("Error al consultar MongoDB: " + e.getMessage());
         }
     }
 }

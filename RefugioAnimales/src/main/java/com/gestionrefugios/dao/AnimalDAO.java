@@ -8,12 +8,13 @@ import com.mongodb.client.MongoDatabase;
 import org.bson.Document;
 import org.bson.types.ObjectId;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 import static com.mongodb.client.model.Filters.eq;
-import static com.mongodb.client.model.Updates.set;
+import static com.mongodb.client.model.Updates.push;
 
 public class AnimalDAO {
 
@@ -26,18 +27,15 @@ public class AnimalDAO {
 
     // Insertar un animal en MongoDB.
     public void insertar(Animal animal) {
-
         Document documento = convertirADocumento(animal);
-
         coleccion.insertOne(documento);
 
-        // Recuperamos el identificador generado por MongoDB.
+        // Guardamos en el objeto el identificador generado por MongoDB.
         animal.setId(documento.getObjectId("_id"));
     }
 
     // Consultar todos los animales.
     public List<Animal> listarTodos() {
-
         List<Animal> animales = new ArrayList<>();
 
         for (Document documento : coleccion.find()) {
@@ -49,7 +47,6 @@ public class AnimalDAO {
 
     // Buscar un animal mediante su identificador.
     public Animal buscarPorId(ObjectId id) {
-
         Document documento = coleccion.find(eq("_id", id)).first();
 
         if (documento == null) {
@@ -59,22 +56,21 @@ public class AnimalDAO {
         return convertirAAnimal(documento);
     }
 
-    // Actualizar los datos de un animal.
+    // Actualizar todos los datos de un animal.
     public boolean actualizar(Animal animal) {
-
         Document documento = convertirADocumento(animal);
 
+        // No incluimos el identificador en el documento de sustitución.
         documento.remove("_id");
 
-        return coleccion.updateOne(
+        return coleccion.replaceOne(
                 eq("_id", animal.getId()),
-                set("nombre", documento.getString("nombre"))
+                documento
         ).getMatchedCount() > 0;
     }
 
     // Eliminar un animal mediante su identificador.
     public boolean eliminar(ObjectId id) {
-
         return coleccion.deleteOne(eq("_id", id)).getDeletedCount() > 0;
     }
 
@@ -89,15 +85,12 @@ public class AnimalDAO {
 
         return coleccion.updateOne(
                 eq("_id", id),
-                com.mongodb.client.model.Updates.push(
-                        "historialMedico", documentoRegistro
-                )
+                push("historialMedico", documentoRegistro)
         ).getMatchedCount() > 0;
     }
 
     // Consultar el historial médico de un animal.
     public List<RegistroMedico> consultarHistorial(ObjectId id) {
-
         List<RegistroMedico> historial = new ArrayList<>();
 
         Document documento = coleccion.find(eq("_id", id)).first();
@@ -106,14 +99,15 @@ public class AnimalDAO {
             return historial;
         }
 
-        List<Document> registros =
-                documento.getList("historialMedico", Document.class);
+        List<Document> registros = documento.getList(
+                "historialMedico", Document.class
+        );
 
         if (registros != null) {
             for (Document registro : registros) {
 
                 RegistroMedico registroMedico = new RegistroMedico(
-                        registro.getDate("fecha"),
+                        convertirFecha(registro.get("fecha")),
                         registro.getString("descripcion"),
                         registro.getString("tratamiento"),
                         registro.getString("observaciones")
@@ -172,18 +166,18 @@ public class AnimalDAO {
         animal.setEdad(documento.getInteger("edad", 0));
         animal.setSexo(documento.getString("sexo"));
         animal.setDescripcion(documento.getString("descripcion"));
-        animal.setFechaIngreso(documento.getDate("fechaIngreso"));
+        animal.setFechaIngreso(convertirFecha(documento.get("fechaIngreso")));
         animal.setEstado(documento.getString("estado"));
 
-        List<Document> historial =
-                documento.getList("historialMedico", Document.class);
+        List<Document> historial = documento.getList(
+                "historialMedico", Document.class
+        );
 
         if (historial != null) {
-
             for (Document registro : historial) {
 
                 RegistroMedico registroMedico = new RegistroMedico(
-                        registro.getDate("fecha"),
+                        convertirFecha(registro.get("fecha")),
                         registro.getString("descripcion"),
                         registro.getString("tratamiento"),
                         registro.getString("observaciones")
@@ -194,5 +188,27 @@ public class AnimalDAO {
         }
 
         return animal;
+    }
+
+    // Convertir un valor de MongoDB en una fecha Java.
+    private Date convertirFecha(Object valor) {
+
+        // Si MongoDB ya devuelve una fecha, la utilizamos directamente.
+        if (valor instanceof Date) {
+            return (Date) valor;
+        }
+
+        // Si la fecha está guardada dentro de un documento con el campo $date.
+        if (valor instanceof Document) {
+
+            Document documentoFecha = (Document) valor;
+            String fechaTexto = documentoFecha.getString("$date");
+
+            if (fechaTexto != null) {
+                return Date.from(Instant.parse(fechaTexto));
+            }
+        }
+
+        return null;
     }
 }
