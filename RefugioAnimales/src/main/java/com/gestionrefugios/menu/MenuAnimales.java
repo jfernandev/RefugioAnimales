@@ -1,0 +1,177 @@
+
+package com.gestionrefugios.menu;
+
+import com.gestionrefugios.modelo.Animal;
+import com.gestionrefugios.modelo.RegistroMedico;
+import com.gestionrefugios.servicios.AnimalServicio;
+import com.gestionrefugios.utilidades.Entrada;
+import org.bson.types.ObjectId;
+
+import java.text.SimpleDateFormat;
+import java.util.List;
+
+public class MenuAnimales {
+
+    private final AnimalServicio animalServicio;
+
+    public MenuAnimales(AnimalServicio animalServicio) {
+        this.animalServicio = animalServicio;
+    }
+
+    // Mostrar las opciones de gestión de animales.
+    public void mostrar() {
+
+        int opcion;
+
+        do {
+            System.out.println("\n========== GESTIÓN DE ANIMALES ==========");
+            System.out.println("1. Registrar animal");
+            System.out.println("2. Listar animales");
+            System.out.println("3. Consultar animal por ID");
+            System.out.println("4. Modificar animal");
+            System.out.println("5. Eliminar animal");
+            System.out.println("6. Consultar historial médico");
+            System.out.println("0. Volver al menú principal");
+
+            opcion = Entrada.leerEntero("Selecciona una opción: ");
+
+            switch (opcion) {
+                case 1:
+                    System.out.println("Registro de animales pendiente de implementar.");
+                    break;
+
+                case 2:
+                    listarAnimales();
+                    break;
+
+                case 3:
+                    consultarAnimal();
+                    break;
+
+                case 4:
+                    System.out.println("Modificación de animales pendiente de implementar.");
+                    break;
+
+                case 5:
+                    eliminarAnimal();
+                    break;
+
+                case 6:
+                    consultarHistorial();
+                    break;
+
+                case 0:
+                    System.out.println("Volviendo al menú principal...");
+                    break;
+
+                default:
+                    System.out.println("Opción no válida.");
+            }
+
+        } while (opcion != 0);
+    }
+
+    // Mostrar todos los animales registrados.
+    private void listarAnimales() {
+
+        List<Animal> animales = animalServicio.listarAnimales();
+
+        if (animales.isEmpty()) {
+            System.out.println("No hay animales registrados.");
+            return;
+        }
+
+        System.out.println("\n========== LISTADO DE ANIMALES ==========");
+
+        for (Animal animal : animales) {
+            mostrarAnimal(animal);
+        }
+    }
+
+    // Consultar un animal utilizando su ObjectId.
+    private void consultarAnimal() {
+
+        String idTexto = Entrada.leerTexto("Introduce el ID del animal: ");
+
+        if (!ObjectId.isValid(idTexto)) {
+            System.out.println("El identificador no tiene un formato válido.");
+            return;
+        }
+
+        Animal animal = animalServicio.buscarAnimal(new ObjectId(idTexto));
+
+        if (animal == null) {
+            System.out.println("No se ha encontrado el animal.");
+        } else {
+            mostrarAnimal(animal);
+        }
+    }
+
+    // Eliminar un animal.
+    private void eliminarAnimal() {
+
+        String idTexto = Entrada.leerTexto("Introduce el ID del animal que quieres eliminar: ");
+
+        if (!ObjectId.isValid(idTexto)) {
+            System.out.println("El identificador no tiene un formato válido.");
+            return;
+        }
+
+        boolean eliminado = animalServicio.eliminarAnimal(new ObjectId(idTexto));
+
+        if (eliminado) {
+            System.out.println("Animal eliminado correctamente.");
+        } else {
+            System.out.println("No se ha podido eliminar el animal.");
+        }
+    }
+
+    // Consultar el historial médico de un animal.
+    private void consultarHistorial() {
+
+        String idTexto = Entrada.leerTexto("Introduce el ID del animal: ");
+
+        if (!ObjectId.isValid(idTexto)) {
+            System.out.println("El identificador no tiene un formato válido.");
+            return;
+        }
+
+        List<RegistroMedico> historial =
+                animalServicio.consultarHistorial(new ObjectId(idTexto));
+
+        if (historial.isEmpty()) {
+            System.out.println("No hay registros médicos o el animal no existe.");
+            return;
+        }
+
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+
+        System.out.println("\n========== HISTORIAL MÉDICO ==========");
+
+        for (RegistroMedico registro : historial) {
+            System.out.println("Fecha: " + formato.format(registro.getFecha()));
+            System.out.println("Descripción: " + registro.getDescripcion());
+            System.out.println("Tratamiento: " + registro.getTratamiento());
+            System.out.println("Observaciones: " + registro.getObservaciones());
+            System.out.println("--------------------------------------");
+        }
+    }
+
+    // Mostrar los datos generales de un animal.
+    private void mostrarAnimal(Animal animal) {
+
+        SimpleDateFormat formato = new SimpleDateFormat("dd/MM/yyyy");
+
+        System.out.println("\n--------------------------------------");
+        System.out.println("ID: " + animal.getId());
+        System.out.println("Nombre: " + animal.getNombre());
+        System.out.println("Especie: " + animal.getEspecie());
+        System.out.println("Raza: " + animal.getRaza());
+        System.out.println("Edad: " + animal.getEdad());
+        System.out.println("Sexo: " + animal.getSexo());
+        System.out.println("Descripción: " + animal.getDescripcion());
+        System.out.println("Fecha de ingreso: " + formato.format(animal.getFechaIngreso()));
+        System.out.println("Estado: " + animal.getEstado());
+        System.out.println("--------------------------------------");
+    }
+}
