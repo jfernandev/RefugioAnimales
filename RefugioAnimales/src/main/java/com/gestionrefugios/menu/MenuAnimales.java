@@ -32,7 +32,6 @@ public class MenuAnimales {
             System.out.println("4. Modificar animal");
             System.out.println("5. Eliminar animal");
             System.out.println("6. Consultar historial médico");
-
             System.out.println("0. Volver al menú principal");
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
@@ -41,31 +40,24 @@ public class MenuAnimales {
                 case 1:
                     registrarAnimal();
                     break;
-
                 case 2:
                     listarAnimales();
                     break;
-
                 case 3:
                     consultarAnimal();
                     break;
-
                 case 4:
                     modificarAnimal();
                     break;
-
                 case 5:
                     eliminarAnimal();
                     break;
-
                 case 6:
                     consultarHistorial();
                     break;
-
                 case 0:
                     System.out.println("Volviendo al menú principal...");
                     break;
-
                 default:
                     System.out.println("Opción no válida.");
             }
@@ -115,14 +107,8 @@ public class MenuAnimales {
         }
 
         Animal animal = new Animal(
-                nombre,
-                especie,
-                raza,
-                edad,
-                sexo,
-                descripcion,
-                fechaIngreso,
-                estado
+                nombre, especie, raza, edad, sexo,
+                descripcion, fechaIngreso, estado
         );
 
         if (animalServicio.registrarAnimal(animal)) {
@@ -180,9 +166,7 @@ public class MenuAnimales {
             return;
         }
 
-        ObjectId id = new ObjectId(idTexto);
-
-        Animal animal = animalServicio.buscarAnimal(id);
+        Animal animal = animalServicio.buscarAnimal(new ObjectId(idTexto));
 
         if (animal == null) {
             System.out.println("No se ha encontrado el animal.");
@@ -230,7 +214,6 @@ public class MenuAnimales {
                 return;
         }
 
-        // Actualizamos los datos del objeto recuperado.
         animal.setNombre(nombre);
         animal.setEspecie(especie);
         animal.setRaza(raza);
@@ -247,19 +230,40 @@ public class MenuAnimales {
         }
     }
 
-    // Eliminar un animal.
+    // Eliminar un animal después de confirmar la operación.
     private void eliminarAnimal() {
 
-        String idTexto = Entrada.leerTexto("Introduce el ID del animal que quieres eliminar: ");
+        System.out.println("\n========== ELIMINAR ANIMAL ==========");
+
+        String idTexto = Entrada.leerTexto("Introduce el ID del animal: ");
 
         if (!ObjectId.isValid(idTexto)) {
             System.out.println("El identificador no tiene un formato válido.");
             return;
         }
 
-        boolean eliminado = animalServicio.eliminarAnimal(new ObjectId(idTexto));
+        ObjectId id = new ObjectId(idTexto);
 
-        if (eliminado) {
+        Animal animal = animalServicio.buscarAnimal(id);
+
+        if (animal == null) {
+            System.out.println("No se ha encontrado el animal.");
+            return;
+        }
+
+        System.out.println("\nAnimal que se va a eliminar:");
+        mostrarAnimal(animal);
+
+        String confirmacion = Entrada.leerTexto(
+                "¿Estás seguro de que quieres eliminarlo? (S/N): "
+        );
+
+        if (!confirmacion.equalsIgnoreCase("S")) {
+            System.out.println("Operación cancelada.");
+            return;
+        }
+
+        if (animalServicio.eliminarAnimal(id)) {
             System.out.println("Animal eliminado correctamente.");
         } else {
             System.out.println("No se ha podido eliminar el animal.");
