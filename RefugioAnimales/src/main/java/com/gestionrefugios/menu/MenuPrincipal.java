@@ -4,9 +4,11 @@ package com.gestionrefugios.menu;
 import com.gestionrefugios.dao.AnimalDAO;
 import com.gestionrefugios.dao.AdoptanteDAO;
 import com.gestionrefugios.dao.AdopcionDAO;
+import com.gestionrefugios.dao.RefugioDAO;
 import com.gestionrefugios.servicios.AnimalServicio;
 import com.gestionrefugios.servicios.AdoptanteServicio;
 import com.gestionrefugios.servicios.AdopcionServicio;
+import com.gestionrefugios.servicios.RefugioServicio;
 import com.gestionrefugios.utilidades.ConexionMongoDB;
 import com.gestionrefugios.utilidades.Entrada;
 
@@ -15,6 +17,7 @@ public class MenuPrincipal {
     private final AnimalServicio animalServicio;
     private final AdoptanteServicio adoptanteServicio;
     private final AdopcionServicio adopcionServicio;
+    private final RefugioServicio refugioServicio;
 
     public MenuPrincipal(ConexionMongoDB conexion) {
 
@@ -22,17 +25,19 @@ public class MenuPrincipal {
         AnimalDAO animalDAO = new AnimalDAO(conexion.getDatabase());
         AdoptanteDAO adoptanteDAO = new AdoptanteDAO(conexion.getDatabase());
         AdopcionDAO adopcionDAO = new AdopcionDAO(conexion.getDatabase());
+        RefugioDAO refugioDAO = new RefugioDAO(conexion.getDatabase());
 
         // Inicializamos los servicios.
         animalServicio = new AnimalServicio(animalDAO);
         adoptanteServicio = new AdoptanteServicio(adoptanteDAO);
 
-        // El servicio de adopciones necesita los tres DAO.
         adopcionServicio = new AdopcionServicio(
                 adopcionDAO,
                 animalDAO,
                 adoptanteDAO
         );
+
+        refugioServicio = new RefugioServicio(refugioDAO);
     }
 
     // Mostrar el menú principal.
@@ -72,7 +77,8 @@ public class MenuPrincipal {
                     break;
 
                 case 4:
-                    System.out.println("Datos del refugio pendiente.");
+                    MenuRefugio menuRefugio = new MenuRefugio(refugioServicio);
+                    menuRefugio.mostrar();
                     break;
 
                 case 0:
