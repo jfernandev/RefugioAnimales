@@ -2,22 +2,28 @@
 package com.gestionrefugios.menu;
 
 import com.gestionrefugios.dao.AnimalDAO;
+import com.gestionrefugios.dao.AdoptanteDAO;
 import com.gestionrefugios.servicios.AnimalServicio;
+import com.gestionrefugios.servicios.AdoptanteServicio;
 import com.gestionrefugios.utilidades.ConexionMongoDB;
 import com.gestionrefugios.utilidades.Entrada;
 
 public class MenuPrincipal {
 
     private final AnimalServicio animalServicio;
+    private final AdoptanteServicio adoptanteServicio;
 
     public MenuPrincipal(ConexionMongoDB conexion) {
 
-        // Creamos el DAO y el servicio de animales.
+        // Inicializamos los DAO y servicios necesarios.
         AnimalDAO animalDAO = new AnimalDAO(conexion.getDatabase());
+        AdoptanteDAO adoptanteDAO = new AdoptanteDAO(conexion.getDatabase());
+
         animalServicio = new AnimalServicio(animalDAO);
+        adoptanteServicio = new AdoptanteServicio(adoptanteDAO);
     }
 
-    // Mostrar el menú principal.
+    // Mostrar el menú principal de la aplicación.
     public void mostrar() {
 
         int opcion;
@@ -36,14 +42,15 @@ public class MenuPrincipal {
             opcion = Entrada.leerEntero("Selecciona una opción: ");
 
             switch (opcion) {
-
                 case 1:
                     MenuAnimales menuAnimales = new MenuAnimales(animalServicio);
                     menuAnimales.mostrar();
                     break;
 
                 case 2:
-                    System.out.println("Gestión de adoptantes pendiente.");
+                    MenuAdoptantes menuAdoptantes =
+                            new MenuAdoptantes(adoptanteServicio);
+                    menuAdoptantes.mostrar();
                     break;
 
                 case 3:
