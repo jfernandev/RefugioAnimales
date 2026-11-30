@@ -26,7 +26,13 @@ public class MenuPrincipal {
         // Inicializamos los servicios.
         animalServicio = new AnimalServicio(animalDAO);
         adoptanteServicio = new AdoptanteServicio(adoptanteDAO);
-        adopcionServicio = new AdopcionServicio(adopcionDAO, animalServicio);
+
+        // El servicio de adopciones necesita los tres DAO.
+        adopcionServicio = new AdopcionServicio(
+                adopcionDAO,
+                animalDAO,
+                adoptanteDAO
+        );
     }
 
     // Mostrar el menú principal.
