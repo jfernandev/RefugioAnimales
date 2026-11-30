@@ -32,6 +32,7 @@ public class MenuAnimales {
             System.out.println("4. Modificar animal");
             System.out.println("5. Eliminar animal");
             System.out.println("6. Consultar historial médico");
+
             System.out.println("0. Volver al menú principal");
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
@@ -50,7 +51,7 @@ public class MenuAnimales {
                     break;
 
                 case 4:
-                    System.out.println("Modificación de animales pendiente de implementar.");
+                    modificarAnimal();
                     break;
 
                 case 5:
@@ -113,7 +114,6 @@ public class MenuAnimales {
                 return;
         }
 
-        // Creamos el objeto Animal con los datos introducidos.
         Animal animal = new Animal(
                 nombre,
                 especie,
@@ -125,7 +125,6 @@ public class MenuAnimales {
                 estado
         );
 
-        // El servicio valida los datos antes de registrarlos.
         if (animalServicio.registrarAnimal(animal)) {
             System.out.println("Animal registrado correctamente.");
         } else {
@@ -166,6 +165,85 @@ public class MenuAnimales {
             System.out.println("No se ha encontrado el animal.");
         } else {
             mostrarAnimal(animal);
+        }
+    }
+
+    // Modificar los datos de un animal.
+    private void modificarAnimal() {
+
+        System.out.println("\n========== MODIFICAR ANIMAL ==========");
+
+        String idTexto = Entrada.leerTexto("Introduce el ID del animal: ");
+
+        if (!ObjectId.isValid(idTexto)) {
+            System.out.println("El identificador no tiene un formato válido.");
+            return;
+        }
+
+        ObjectId id = new ObjectId(idTexto);
+
+        Animal animal = animalServicio.buscarAnimal(id);
+
+        if (animal == null) {
+            System.out.println("No se ha encontrado el animal.");
+            return;
+        }
+
+        System.out.println("\nDatos actuales del animal:");
+        mostrarAnimal(animal);
+
+        System.out.println("\nIntroduce los nuevos datos:");
+
+        String nombre = Entrada.leerTexto("Nombre: ");
+        String especie = Entrada.leerTexto("Especie: ");
+        String raza = Entrada.leerTexto("Raza: ");
+        int edad = Entrada.leerEntero("Edad: ");
+        String sexo = Entrada.leerTexto("Sexo: ");
+        String descripcion = Entrada.leerTexto("Descripción: ");
+        Date fechaIngreso = Entrada.leerFecha("Fecha de ingreso (dd/MM/yyyy): ");
+
+        System.out.println("\nEstados disponibles:");
+        System.out.println("1. Disponible");
+        System.out.println("2. Reservado");
+        System.out.println("3. Adoptado");
+        System.out.println("4. Tratamiento");
+
+        int opcionEstado = Entrada.leerEntero("Selecciona el estado: ");
+
+        String estado;
+
+        switch (opcionEstado) {
+            case 1:
+                estado = "Disponible";
+                break;
+            case 2:
+                estado = "Reservado";
+                break;
+            case 3:
+                estado = "Adoptado";
+                break;
+            case 4:
+                estado = "Tratamiento";
+                break;
+            default:
+                System.out.println("Estado no válido.");
+                return;
+        }
+
+        // Actualizamos los datos del objeto recuperado.
+        animal.setNombre(nombre);
+        animal.setEspecie(especie);
+        animal.setRaza(raza);
+        animal.setEdad(edad);
+        animal.setSexo(sexo);
+        animal.setDescripcion(descripcion);
+        animal.setFechaIngreso(fechaIngreso);
+        animal.setEstado(estado);
+
+        if (animalServicio.actualizarAnimal(animal)) {
+            System.out.println("Animal actualizado correctamente.");
+        } else {
+            System.out.println("No se ha podido actualizar el animal.");
         }
     }
 
