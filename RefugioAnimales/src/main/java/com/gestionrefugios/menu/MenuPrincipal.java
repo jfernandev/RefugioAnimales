@@ -5,10 +5,14 @@ import com.gestionrefugios.dao.AnimalDAO;
 import com.gestionrefugios.dao.AdoptanteDAO;
 import com.gestionrefugios.dao.AdopcionDAO;
 import com.gestionrefugios.dao.RefugioDAO;
+import com.gestionrefugios.dao.MetadatosDAO;
+
 import com.gestionrefugios.servicios.AnimalServicio;
 import com.gestionrefugios.servicios.AdoptanteServicio;
 import com.gestionrefugios.servicios.AdopcionServicio;
 import com.gestionrefugios.servicios.RefugioServicio;
+import com.gestionrefugios.servicios.MetadatosServicio;
+
 import com.gestionrefugios.utilidades.ConexionMongoDB;
 import com.gestionrefugios.utilidades.Entrada;
 
@@ -18,6 +22,7 @@ public class MenuPrincipal {
     private final AdoptanteServicio adoptanteServicio;
     private final AdopcionServicio adopcionServicio;
     private final RefugioServicio refugioServicio;
+    private final MetadatosServicio metadatosServicio;
 
     public MenuPrincipal(ConexionMongoDB conexion) {
 
@@ -26,6 +31,7 @@ public class MenuPrincipal {
         AdoptanteDAO adoptanteDAO = new AdoptanteDAO(conexion.getDatabase());
         AdopcionDAO adopcionDAO = new AdopcionDAO(conexion.getDatabase());
         RefugioDAO refugioDAO = new RefugioDAO(conexion.getDatabase());
+        MetadatosDAO metadatosDAO = new MetadatosDAO(conexion.getDatabase());
 
         // Inicializamos los servicios.
         animalServicio = new AnimalServicio(animalDAO);
@@ -38,9 +44,9 @@ public class MenuPrincipal {
         );
 
         refugioServicio = new RefugioServicio(refugioDAO);
+        metadatosServicio = new MetadatosServicio(metadatosDAO);
     }
 
-    // Mostrar el menú principal.
     public void mostrar() {
 
         int opcion;
@@ -53,6 +59,7 @@ public class MenuPrincipal {
             System.out.println("2. Gestión de adoptantes");
             System.out.println("3. Gestión de adopciones");
             System.out.println("4. Datos del refugio");
+            System.out.println("5. Metadatos de MongoDB");
             System.out.println("0. Salir");
             System.out.println("==================================");
 
@@ -60,7 +67,8 @@ public class MenuPrincipal {
 
             switch (opcion) {
                 case 1:
-                    MenuAnimales menuAnimales = new MenuAnimales(animalServicio);
+                    MenuAnimales menuAnimales =
+                            new MenuAnimales(animalServicio);
                     menuAnimales.mostrar();
                     break;
 
@@ -77,8 +85,15 @@ public class MenuPrincipal {
                     break;
 
                 case 4:
-                    MenuRefugio menuRefugio = new MenuRefugio(refugioServicio);
+                    MenuRefugio menuRefugio =
+                            new MenuRefugio(refugioServicio);
                     menuRefugio.mostrar();
+                    break;
+
+                case 5:
+                    MenuMetadatos menuMetadatos =
+                            new MenuMetadatos(metadatosServicio);
+                    menuMetadatos.mostrar();
                     break;
 
                 case 0:
