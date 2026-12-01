@@ -2,7 +2,9 @@
 package com.gestionrefugios.servicios;
 
 import com.gestionrefugios.dao.AnimalDAO;
+import com.gestionrefugios.dao.AdopcionDAO;
 import com.gestionrefugios.modelo.Animal;
+import com.gestionrefugios.modelo.Adopcion;
 import com.gestionrefugios.modelo.RegistroMedico;
 import org.bson.types.ObjectId;
 
@@ -11,9 +13,11 @@ import java.util.List;
 public class AnimalServicio {
 
     private final AnimalDAO animalDAO;
+    private final AdopcionDAO adopcionDAO;
 
-    public AnimalServicio(AnimalDAO animalDAO) {
+    public AnimalServicio(AnimalDAO animalDAO, AdopcionDAO adopcionDAO) {
         this.animalDAO = animalDAO;
+        this.adopcionDAO = adopcionDAO;
     }
 
     // Registrar un animal después de comprobar sus datos.
@@ -65,10 +69,24 @@ public class AnimalServicio {
         return animalDAO.actualizar(animal);
     }
 
-    // Eliminar un animal por su identificador.
+    // Eliminar un animal solamente si no tiene adopciones asociadas.
     public boolean eliminarAnimal(ObjectId id) {
 
         if (id == null) {
+            return false;
+        }
+
+        // Comprobar que el animal existe.
+        if (animalDAO.buscarPorId(id) == null) {
+            return false;
+        }
+
+        // Consultar si existen adopciones relacionadas con el animal.
+        List<Adopcion> adopciones = adopcionDAO.buscarPorAnimal(id);
+
+        // No permitir eliminarlo si tiene alguna adopción registrada.
+        if (!adopciones.isEmpty()) {
+            System.out.println("No se puede eliminar el animal porque tiene adopciones asociadas.");
             return false;
         }
 
@@ -86,7 +104,7 @@ public class AnimalServicio {
             return false;
         }
 
-        // Comprobamos que el animal existe antes de añadir el registro.
+        // Comprobar que el animal existe antes de añadir el registro.
         if (animalDAO.buscarPorId(id) == null) {
             return false;
         }

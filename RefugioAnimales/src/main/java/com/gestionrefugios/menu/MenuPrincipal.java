@@ -34,7 +34,7 @@ public class MenuPrincipal {
         MetadatosDAO metadatosDAO = new MetadatosDAO(conexion.getDatabase());
 
         // Inicializamos los servicios.
-        animalServicio = new AnimalServicio(animalDAO);
+        animalServicio = new AnimalServicio(animalDAO, adopcionDAO);
         adoptanteServicio = new AdoptanteServicio(adoptanteDAO);
 
         adopcionServicio = new AdopcionServicio(
