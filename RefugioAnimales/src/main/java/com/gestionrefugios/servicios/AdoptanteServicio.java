@@ -2,7 +2,9 @@
 package com.gestionrefugios.servicios;
 
 import com.gestionrefugios.dao.AdoptanteDAO;
+import com.gestionrefugios.dao.AdopcionDAO;
 import com.gestionrefugios.modelo.Adoptante;
+import com.gestionrefugios.modelo.Adopcion;
 import com.gestionrefugios.modelo.PreferenciaAdopcion;
 import org.bson.types.ObjectId;
 
@@ -11,9 +13,11 @@ import java.util.List;
 public class AdoptanteServicio {
 
     private final AdoptanteDAO adoptanteDAO;
+    private final AdopcionDAO adopcionDAO;
 
-    public AdoptanteServicio(AdoptanteDAO adoptanteDAO) {
+    public AdoptanteServicio(AdoptanteDAO adoptanteDAO, AdopcionDAO adopcionDAO) {
         this.adoptanteDAO = adoptanteDAO;
+        this.adopcionDAO = adopcionDAO;
     }
 
     // Registrar un nuevo adoptante.
@@ -88,10 +92,24 @@ public class AdoptanteServicio {
         return adoptanteDAO.actualizar(adoptante);
     }
 
-    // Eliminar un adoptante.
+    // Eliminar un adoptante solamente si no tiene adopciones asociadas.
     public boolean eliminarAdoptante(ObjectId id) {
 
         if (id == null) {
+            return false;
+        }
+
+        // Comprobar que el adoptante existe.
+        if (adoptanteDAO.buscarPorId(id) == null) {
+            return false;
+        }
+
+        // Consultar si existen adopciones relacionadas con el adoptante.
+        List<Adopcion> adopciones = adopcionDAO.buscarPorAdoptante(id);
+
+        // No permitir eliminarlo si tiene alguna adopción registrada.
+        if (!adopciones.isEmpty()) {
+            System.out.println("No se puede eliminar el adoptante porque tiene adopciones asociadas.");
             return false;
         }
 
