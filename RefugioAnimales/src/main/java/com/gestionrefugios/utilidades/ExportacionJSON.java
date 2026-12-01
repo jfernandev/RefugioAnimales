@@ -1,4 +1,3 @@
-
 package com.gestionrefugios.utilidades;
 
 import com.fasterxml.jackson.core.JsonGenerator;

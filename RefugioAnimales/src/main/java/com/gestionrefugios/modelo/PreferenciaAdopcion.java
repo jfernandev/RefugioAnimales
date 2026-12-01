@@ -1,4 +1,3 @@
-
 package com.gestionrefugios.modelo;
 
 public class PreferenciaAdopcion {

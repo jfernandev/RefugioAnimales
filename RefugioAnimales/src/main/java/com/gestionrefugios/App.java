@@ -1,4 +1,3 @@
-
 package com.gestionrefugios;
 
 import com.gestionrefugios.menu.MenuPrincipal;

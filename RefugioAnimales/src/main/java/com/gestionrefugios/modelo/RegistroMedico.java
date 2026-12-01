@@ -1,4 +1,3 @@
-
 package com.gestionrefugios.modelo;
 
 import java.util.Date;

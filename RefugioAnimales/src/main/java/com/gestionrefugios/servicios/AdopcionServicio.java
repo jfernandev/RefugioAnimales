@@ -1,4 +1,3 @@
-
 package com.gestionrefugios.servicios;
 
 import com.gestionrefugios.dao.AdopcionDAO;
@@ -266,7 +265,6 @@ public class AdopcionServicio {
         return adopcionDAO.consultarSeguimiento(id);
     }
 
-    // Eliminar una solicitud.
     // Eliminar una solicitud.
     public boolean eliminarAdopcion(ObjectId id) {
 

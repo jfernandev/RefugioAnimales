@@ -1,4 +1,3 @@
-
 package com.gestionrefugios.menu;
 
 import com.gestionrefugios.modelo.Animal;
@@ -349,7 +348,6 @@ public class MenuAnimales {
         String tratamiento = Entrada.leerTexto("Tratamiento: ");
         String observaciones = Entrada.leerTexto("Observaciones: ");
 
-        // Creamos el registro médico.
         RegistroMedico registro = new RegistroMedico(
                 fecha,
                 descripcion,
@@ -357,7 +355,6 @@ public class MenuAnimales {
                 observaciones
         );
 
-        // Enviamos el registro al servicio.
         if (animalServicio.agregarRegistroMedico(id, registro)) {
             System.out.println("Registro médico añadido correctamente.");
         } else {

@@ -1,4 +1,3 @@
-
 package com.gestionrefugios.utilidades;
 
 import java.text.ParsePosition;
