@@ -39,6 +39,9 @@ El repositorio contiene el proyecto Maven dentro de la carpeta `RefugioAnimales/
 ```text
 .
 ├── README.md
+├── database/
+│   ├── init.js
+│   └── README.md
 └── RefugioAnimales/
     ├── pom.xml
     └── src/
@@ -83,7 +86,7 @@ Los estados de las solicitudes utilizados por los servicios son `Pendiente`, `Ap
 
 ### `refugio`
 
-Almacena los datos del refugio: `_id`, nombre, fecha de apertura, dirección, CIF, teléfono y correo electrónico. El DAO consulta el primer documento de esta colección y permite modificarlo; el proyecto no incluye una operación para crear o inicializar este documento.
+Almacena los datos del refugio: `_id`, nombre, fecha de apertura, dirección, CIF, teléfono y correo electrónico. El DAO consulta el primer documento de esta colección y permite modificarlo. El script `database/init.js` crea o actualiza un documento de ejemplo; para que la aplicación utilice ese documento sin ambigüedad, la colección debe contener solo un documento. El script no elimina documentos adicionales.
 
 ### Metadatos
 
@@ -103,7 +106,7 @@ MongoDB no aplica relaciones de clave foránea entre estas colecciones. Las refe
 1. Instala MongoDB Community Server siguiendo la documentación oficial de MongoDB para tu sistema operativo.
 2. Inicia el servicio local de MongoDB.
 3. Comprueba que el servidor escucha en `localhost:27017`.
-4. No es necesario crear manualmente la base de datos para iniciar la aplicación: MongoDB crea la base de datos y las colecciones cuando se escriben los primeros datos.
+4. No es necesario crear manualmente la base de datos para iniciar la aplicación: MongoDB crea la base de datos y las colecciones cuando se escriben los primeros datos. Para cargar datos de ejemplo, sigue los pasos de la sección siguiente.
 
 La aplicación utiliza esta URI de conexión, definida en `ConexionMongoDB.java`:
 
@@ -117,7 +120,17 @@ El nombre de base de datos configurado en la misma clase es:
 gestion_refugios
 ```
 
-No se incluyen scripts de inicialización. Como el proyecto no crea los datos iniciales del refugio, la colección `refugio` debe tener un documento para que las opciones de consulta y modificación muestren datos.
+### Cargar datos de ejemplo
+
+El repositorio incluye `database/init.js`, que crea las colecciones necesarias si faltan y carga ejemplos de animales, adoptantes, adopciones y datos del refugio. Para ejecutarlo se necesita tener `mongosh` instalado y MongoDB accesible en `localhost:27017`.
+
+Desde la raíz del repositorio:
+
+```bash
+mongosh "mongodb://localhost:27017" --file database/init.js
+```
+
+El script utiliza `_id` fijos y `replaceOne` con `upsert: true`: al repetirlo, reemplaza documentos que coincidan con esos identificadores. Estos IDs están reservados para los ejemplos; comprueba que no pertenezcan a tus propios datos antes de ejecutarlo. No borra documentos. En particular, si `refugio` ya tiene documentos adicionales, el script los conserva: revisa la colección y deja únicamente el documento de ejemplo para que el DAO no consulte otro refugio. Consulta `database/README.md` para los detalles y las instrucciones de comprobación.
 
 ## Abrir y ejecutar en IntelliJ IDEA
 
@@ -134,6 +147,16 @@ No se incluyen scripts de inicialización. Como el proyecto no crea los datos in
 
 La conexión a MongoDB se cierra automáticamente al salir de la aplicación.
 
+### Ejecutar mediante Maven
+
+Con MongoDB en ejecución, abre un terminal en la carpeta `RefugioAnimales/` y ejecuta:
+
+```bash
+mvn exec:java -Dexec.mainClass=com.gestionrefugios.App
+```
+
+Maven puede necesitar descargar el plugin `exec` la primera vez. Para compilar y ejecutar las pruebas sin iniciar la aplicación, usa `mvn test` en esa misma carpeta.
+
 ## Ejecutar las pruebas
 
 Desde IntelliJ IDEA, ejecuta las clases de prueba de `RefugioAnimales/src/test/java`, o usa Maven desde la carpeta `RefugioAnimales/`:
@@ -142,7 +165,7 @@ Desde IntelliJ IDEA, ejecuta las clases de prueba de `RefugioAnimales/src/test/j
 mvn test
 ```
 
-Las pruebas de servicios usan DAO simulados con Mockito y no necesitan conectarse a una base de datos MongoDB real.
+Las pruebas de servicios usan DAO simulados con Mockito y no necesitan conectarse a una base de datos MongoDB real. También se conserva `AppTest`, una prueba básica de la aplicación.
 
 ## Exportaciones JSON y XML
 
