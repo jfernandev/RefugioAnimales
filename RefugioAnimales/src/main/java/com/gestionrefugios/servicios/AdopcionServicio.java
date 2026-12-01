@@ -39,7 +39,7 @@ public class AdopcionServicio {
             return false;
         }
 
-        // Comprobamos que el animal y el adoptante existen.
+        // Comprobar que el animal y el adoptante existen.
         Animal animal = animalDAO.buscarPorId(adopcion.getAnimalId());
         Adoptante adoptante = adoptanteDAO.buscarPorId(adopcion.getAdoptanteId());
 
@@ -52,8 +52,21 @@ public class AdopcionServicio {
             return false;
         }
 
+        // Comprobar que el animal no tenga otra solicitud pendiente.
+        List<Adopcion> solicitudes =
+                adopcionDAO.buscarPorAnimal(adopcion.getAnimalId());
+
+        for (Adopcion solicitud : solicitudes) {
+
+            if ("Pendiente".equalsIgnoreCase(solicitud.getEstado())) {
+                System.out.println("Este animal ya tiene una solicitud pendiente.");
+                return false;
+            }
+        }
+
         // Una nueva solicitud siempre comienza como pendiente.
         adopcion.setEstado("Pendiente");
+        adopcion.setFechaResolucion(null);
         adopcion.setSeguimiento(List.of());
 
         adopcionDAO.insertar(adopcion);
@@ -114,18 +127,22 @@ public class AdopcionServicio {
 
         Adopcion adopcion = buscarAdopcion(id);
 
-        if (adopcion == null || !"Pendiente".equalsIgnoreCase(adopcion.getEstado())) {
+        if (adopcion == null
+                || !"Pendiente".equalsIgnoreCase(adopcion.getEstado())) {
             return false;
         }
 
+        // Comprobar que el animal y el adoptante siguen existiendo.
         Animal animal = animalDAO.buscarPorId(adopcion.getAnimalId());
+        Adoptante adoptante = adoptanteDAO.buscarPorId(adopcion.getAdoptanteId());
 
-        if (animal == null || !"Disponible".equalsIgnoreCase(animal.getEstado())) {
+        if (animal == null || adoptante == null
+                || !"Disponible".equalsIgnoreCase(animal.getEstado())) {
             return false;
         }
 
-        adopcion.setEstado("Aprobada");
-        adopcion.setFechaResolucion(new Date());
+        // Guardar el estado anterior por si hay que restaurarlo.
+        String estadoAnterior = animal.getEstado();
 
         // El animal pasa a estar adoptado.
         animal.setEstado("Adoptado");
@@ -134,7 +151,20 @@ public class AdopcionServicio {
             return false;
         }
 
-        return adopcionDAO.actualizar(adopcion);
+        // Actualizar el estado de la solicitud.
+        adopcion.setEstado("Aprobada");
+        adopcion.setFechaResolucion(new Date());
+
+        if (!adopcionDAO.actualizar(adopcion)) {
+
+            // Intentar restaurar el estado anterior del animal.
+            animal.setEstado(estadoAnterior);
+            animalDAO.actualizar(animal);
+
+            return false;
+        }
+
+        return true;
     }
 
     // Rechazar una solicitud.
@@ -142,7 +172,8 @@ public class AdopcionServicio {
 
         Adopcion adopcion = buscarAdopcion(id);
 
-        if (adopcion == null || !"Pendiente".equalsIgnoreCase(adopcion.getEstado())) {
+        if (adopcion == null
+                || !"Pendiente".equalsIgnoreCase(adopcion.getEstado())) {
             return false;
         }
 
@@ -165,7 +196,8 @@ public class AdopcionServicio {
 
         Adopcion adopcion = buscarAdopcion(id);
 
-        if (adopcion == null || !"Aprobada".equalsIgnoreCase(adopcion.getEstado())) {
+        if (adopcion == null
+                || !"Aprobada".equalsIgnoreCase(adopcion.getEstado())) {
             return false;
         }
 
@@ -187,7 +219,7 @@ public class AdopcionServicio {
     // Eliminar una solicitud.
     public boolean eliminarAdopcion(ObjectId id) {
 
-        if (id == null) {
+        if (id == null || adopcionDAO.buscarPorId(id) == null) {
             return false;
         }
 
