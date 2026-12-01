@@ -6,6 +6,7 @@ import com.gestionrefugios.modelo.RegistroMedico;
 import com.gestionrefugios.servicios.AnimalServicio;
 import com.gestionrefugios.utilidades.Entrada;
 import com.gestionrefugios.utilidades.ExportacionJSON;
+import com.gestionrefugios.utilidades.ExportacionXML;
 import org.bson.types.ObjectId;
 
 import java.text.SimpleDateFormat;
@@ -35,6 +36,7 @@ public class MenuAnimales {
             System.out.println("6. Consultar historial médico");
             System.out.println("7. Añadir registro médico");
             System.out.println("8. Exportar animales a JSON");
+            System.out.println("9. Exportar animales a XML");
             System.out.println("0. Volver al menú principal");
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
@@ -63,6 +65,9 @@ public class MenuAnimales {
                     break;
                 case 8:
                     exportarAnimalesJSON();
+                    break;
+                case 9:
+                    exportarAnimalesXML();
                     break;
                 case 0:
                     System.out.println("Volviendo al menú principal...");
@@ -365,6 +370,19 @@ public class MenuAnimales {
         }
 
         ExportacionJSON.exportar(animales, "animales.json");
+    }
+
+    // Exportar todos los animales a un archivo XML.
+    private void exportarAnimalesXML() {
+
+        List<Animal> animales = animalServicio.listarAnimales();
+
+        if (animales.isEmpty()) {
+            System.out.println("No hay animales para exportar.");
+            return;
+        }
+
+        ExportacionXML.exportarAnimales(animales, "animales.xml");
     }
 
     // Mostrar los datos generales de un animal.
