@@ -32,6 +32,12 @@ public class AnimalServicio {
             return false;
         }
 
+        String estado = normalizarEstado(animal.getEstado());
+        if (estado == null) {
+            return false;
+        }
+
+        animal.setEstado(estado);
         animalDAO.insertar(animal);
         return true;
     }
@@ -58,6 +64,11 @@ public class AnimalServicio {
             return false;
         }
 
+        Animal existente = animalDAO.buscarPorId(animal.getId());
+        if (existente == null) {
+            return false;
+        }
+
         if (animal.getNombre() == null || animal.getNombre().trim().isEmpty()
                 || animal.getEspecie() == null || animal.getEspecie().trim().isEmpty()
                 || animal.getEdad() < 0
@@ -66,7 +77,55 @@ public class AnimalServicio {
             return false;
         }
 
-        return animalDAO.actualizar(animal);
+        String estadoSolicitado = animal.getEstado() == null
+                ? existente.getEstado()
+                : animal.getEstado();
+        String estado = normalizarEstado(estadoSolicitado);
+        if (estado == null) {
+            return false;
+        }
+
+        List<Adopcion> adopciones = adopcionDAO.buscarPorAnimal(animal.getId());
+        boolean tieneAdopcionAprobada = adopciones.stream()
+                .anyMatch(adopcion -> "Aprobada".equalsIgnoreCase(adopcion.getEstado()));
+
+        if (tieneAdopcionAprobada && !"Adoptado".equals(estado)) {
+            return false;
+        }
+
+        // Actualizar los campos editables sin reemplazar el historial ni el estado omitido.
+        existente.setNombre(animal.getNombre());
+        existente.setEspecie(animal.getEspecie());
+        existente.setRaza(animal.getRaza());
+        existente.setEdad(animal.getEdad());
+        existente.setSexo(animal.getSexo());
+        existente.setDescripcion(animal.getDescripcion());
+        existente.setFechaIngreso(animal.getFechaIngreso());
+        existente.setEstado(estado);
+
+        return animalDAO.actualizar(existente);
+    }
+
+    private String normalizarEstado(String estado) {
+        if (estado == null) {
+            return null;
+        }
+
+        String estadoNormalizado = estado.trim();
+        if ("Disponible".equalsIgnoreCase(estadoNormalizado)) {
+            return "Disponible";
+        }
+        if ("Reservado".equalsIgnoreCase(estadoNormalizado)) {
+            return "Reservado";
+        }
+        if ("Adoptado".equalsIgnoreCase(estadoNormalizado)) {
+            return "Adoptado";
+        }
+        if ("Tratamiento".equalsIgnoreCase(estadoNormalizado)) {
+            return "Tratamiento";
+        }
+
+        return null;
     }
 
     // Eliminar un animal solamente si no tiene adopciones asociadas.
