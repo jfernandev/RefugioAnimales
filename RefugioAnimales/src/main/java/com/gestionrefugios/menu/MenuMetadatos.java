@@ -3,6 +3,8 @@ package com.gestionrefugios.menu;
 
 import com.gestionrefugios.servicios.MetadatosServicio;
 import com.gestionrefugios.utilidades.Entrada;
+import com.gestionrefugios.utilidades.ErroresMongoDB;
+import com.mongodb.MongoException;
 
 public class MenuMetadatos {
 
@@ -29,7 +31,8 @@ public class MenuMetadatos {
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
 
-            switch (opcion) {
+            try {
+                switch (opcion) {
 
                 case 1:
                     metadatosServicio.mostrarMetadatos();
@@ -49,6 +52,9 @@ public class MenuMetadatos {
 
                 default:
                     System.out.println("Opción no válida.");
+                }
+            } catch (MongoException e) {
+                ErroresMongoDB.mostrar(e);
             }
 
         } while (opcion != 0);

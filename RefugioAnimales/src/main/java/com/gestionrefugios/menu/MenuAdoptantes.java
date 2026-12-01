@@ -7,6 +7,8 @@ import com.gestionrefugios.servicios.AdoptanteServicio;
 import com.gestionrefugios.utilidades.Entrada;
 import com.gestionrefugios.utilidades.ExportacionJSON;
 import com.gestionrefugios.utilidades.ExportacionXML;
+import com.gestionrefugios.utilidades.ErroresMongoDB;
+import com.mongodb.MongoException;
 import org.bson.types.ObjectId;
 
 import java.text.SimpleDateFormat;
@@ -40,7 +42,8 @@ public class MenuAdoptantes {
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
 
-            switch (opcion) {
+            try {
+                switch (opcion) {
                 case 1:
                     registrarAdoptante();
                     break;
@@ -73,6 +76,9 @@ public class MenuAdoptantes {
                     break;
                 default:
                     System.out.println("Opción no válida.");
+                }
+            } catch (MongoException e) {
+                ErroresMongoDB.mostrar(e);
             }
 
         } while (opcion != 0);

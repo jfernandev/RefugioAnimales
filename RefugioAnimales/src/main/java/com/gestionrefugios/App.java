@@ -3,6 +3,7 @@ package com.gestionrefugios;
 
 import com.gestionrefugios.menu.MenuPrincipal;
 import com.gestionrefugios.utilidades.ConexionMongoDB;
+import com.gestionrefugios.utilidades.ErroresMongoDB;
 import com.mongodb.MongoException;
 
 public class App {
@@ -16,7 +17,7 @@ public class App {
             menu.mostrar();
 
         } catch (MongoException e) {
-            System.out.println("Error al conectar con MongoDB: " + e.getMessage());
+            ErroresMongoDB.mostrar(e);
         }
     }
 }

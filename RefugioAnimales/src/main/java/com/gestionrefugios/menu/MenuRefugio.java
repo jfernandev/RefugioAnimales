@@ -4,6 +4,8 @@ package com.gestionrefugios.menu;
 import com.gestionrefugios.modelo.Refugio;
 import com.gestionrefugios.servicios.RefugioServicio;
 import com.gestionrefugios.utilidades.Entrada;
+import com.gestionrefugios.utilidades.ErroresMongoDB;
+import com.mongodb.MongoException;
 
 import java.text.SimpleDateFormat;
 
@@ -28,7 +30,8 @@ public class MenuRefugio {
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
 
-            switch (opcion) {
+            try {
+                switch (opcion) {
                 case 1:
                     consultarRefugio();
                     break;
@@ -40,6 +43,9 @@ public class MenuRefugio {
                     break;
                 default:
                     System.out.println("Opción no válida.");
+                }
+            } catch (MongoException e) {
+                ErroresMongoDB.mostrar(e);
             }
 
         } while (opcion != 0);

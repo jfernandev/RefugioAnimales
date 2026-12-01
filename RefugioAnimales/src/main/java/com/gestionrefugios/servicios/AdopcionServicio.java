@@ -8,6 +8,7 @@ import com.gestionrefugios.modelo.Adopcion;
 import com.gestionrefugios.modelo.Animal;
 import com.gestionrefugios.modelo.Adoptante;
 import com.gestionrefugios.modelo.SeguimientoAdopcion;
+import com.mongodb.MongoException;
 import org.bson.types.ObjectId;
 
 import java.util.Date;
@@ -166,7 +167,13 @@ public class AdopcionServicio {
         // El animal pasa a estar adoptado.
         animal.setEstado("Adoptado");
 
-        if (!animalDAO.actualizar(animal)) {
+        try {
+            if (!animalDAO.actualizar(animal)) {
+                return false;
+            }
+        } catch (MongoException e) {
+            System.out.println("Error al actualizar el estado del animal: "
+                    + e.getMessage());
             return false;
         }
 
@@ -174,11 +181,35 @@ public class AdopcionServicio {
         adopcion.setEstado("Aprobada");
         adopcion.setFechaResolucion(new Date());
 
-        if (!adopcionDAO.actualizar(adopcion)) {
+        boolean adopcionActualizada;
+        try {
+            adopcionActualizada = adopcionDAO.actualizar(adopcion);
+        } catch (MongoException e) {
+            System.out.println("Error al actualizar la solicitud de adopción: "
+                    + e.getMessage());
+            adopcionActualizada = false;
+        }
 
-            // Intentar restaurar el estado anterior del animal.
+        if (!adopcionActualizada) {
+            boolean animalRestaurado;
             animal.setEstado(estadoAnterior);
-            animalDAO.actualizar(animal);
+
+            try {
+                animalRestaurado = animalDAO.actualizar(animal);
+            } catch (MongoException e) {
+                animalRestaurado = false;
+            }
+
+            if (!animalRestaurado) {
+                System.out.println(
+                        "No se pudo restaurar el estado anterior del animal. "
+                                + "Puede existir una inconsistencia que requiere revisión."
+                );
+            } else {
+                System.out.println(
+                        "No se pudo actualizar la adopción; se restauró el estado anterior del animal."
+                );
+            }
 
             return false;
         }
