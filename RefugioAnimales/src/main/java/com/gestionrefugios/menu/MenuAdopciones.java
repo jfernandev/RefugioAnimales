@@ -387,7 +387,7 @@ public class MenuAdopciones {
         }
 
         Date fecha = Entrada.leerFecha("Fecha del seguimiento (dd/MM/yyyy): ");
-        String descripcion = Entrada.leerTexto("Descripción: ");
+        String descripcion = Entrada.leerTextoObligatorio("Descripción: ");
         String observaciones = Entrada.leerTexto("Observaciones: ");
 
         SeguimientoAdopcion seguimiento = new SeguimientoAdopcion(

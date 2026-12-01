@@ -90,10 +90,10 @@ public class MenuAnimales {
 
         System.out.println("\n========== REGISTRAR ANIMAL ==========");
 
-        String nombre = Entrada.leerTexto("Nombre: ");
-        String especie = Entrada.leerTexto("Especie: ");
+        String nombre = Entrada.leerTextoObligatorio("Nombre: ");
+        String especie = Entrada.leerTextoObligatorio("Especie: ");
         String raza = Entrada.leerTexto("Raza: ");
-        int edad = Entrada.leerEntero("Edad: ");
+        int edad = Entrada.leerEnteroNoNegativo("Edad: ");
         String sexo = Entrada.leerTexto("Sexo: ");
         String descripcion = Entrada.leerTexto("Descripción: ");
         Date fechaIngreso = Entrada.leerFecha("Fecha de ingreso (dd/MM/yyyy): ");
@@ -198,10 +198,10 @@ public class MenuAnimales {
 
         System.out.println("\nIntroduce los nuevos datos:");
 
-        String nombre = Entrada.leerTexto("Nombre: ");
-        String especie = Entrada.leerTexto("Especie: ");
+        String nombre = Entrada.leerTextoObligatorio("Nombre: ");
+        String especie = Entrada.leerTextoObligatorio("Especie: ");
         String raza = Entrada.leerTexto("Raza: ");
-        int edad = Entrada.leerEntero("Edad: ");
+        int edad = Entrada.leerEnteroNoNegativo("Edad: ");
         String sexo = Entrada.leerTexto("Sexo: ");
         String descripcion = Entrada.leerTexto("Descripción: ");
         Date fechaIngreso = Entrada.leerFecha("Fecha de ingreso (dd/MM/yyyy): ");
@@ -345,7 +345,7 @@ public class MenuAnimales {
         System.out.println("Animal seleccionado: " + animal.getNombre());
 
         Date fecha = Entrada.leerFecha("Fecha del registro (dd/MM/yyyy): ");
-        String descripcion = Entrada.leerTexto("Descripción: ");
+        String descripcion = Entrada.leerTextoObligatorio("Descripción: ");
         String tratamiento = Entrada.leerTexto("Tratamiento: ");
         String observaciones = Entrada.leerTexto("Observaciones: ");
 

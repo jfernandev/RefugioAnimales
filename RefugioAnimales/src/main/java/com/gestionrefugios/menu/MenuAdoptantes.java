@@ -89,12 +89,12 @@ public class MenuAdoptantes {
 
         System.out.println("\n========== REGISTRAR ADOPTANTE ==========");
 
-        String dni = Entrada.leerTexto("DNI/NIE: ");
-        String nombre = Entrada.leerTexto("Nombre: ");
-        String apellidos = Entrada.leerTexto("Apellidos: ");
-        String telefono = Entrada.leerTexto("Teléfono: ");
+        String dni = Entrada.leerTextoObligatorio("DNI/NIE: ");
+        String nombre = Entrada.leerTextoObligatorio("Nombre: ");
+        String apellidos = Entrada.leerTextoObligatorio("Apellidos: ");
+        String telefono = Entrada.leerTextoObligatorio("Teléfono: ");
         String direccion = Entrada.leerTexto("Dirección: ");
-        String email = Entrada.leerTexto("Correo electrónico: ");
+        String email = Entrada.leerTextoObligatorio("Correo electrónico: ");
 
         Adoptante adoptante = new Adoptante(
                 dni,
@@ -175,12 +175,12 @@ public class MenuAdoptantes {
 
         System.out.println("\nIntroduce los nuevos datos:");
 
-        String dni = Entrada.leerTexto("DNI/NIE: ");
-        String nombre = Entrada.leerTexto("Nombre: ");
-        String apellidos = Entrada.leerTexto("Apellidos: ");
-        String telefono = Entrada.leerTexto("Teléfono: ");
+        String dni = Entrada.leerTextoObligatorio("DNI/NIE: ");
+        String nombre = Entrada.leerTextoObligatorio("Nombre: ");
+        String apellidos = Entrada.leerTextoObligatorio("Apellidos: ");
+        String telefono = Entrada.leerTextoObligatorio("Teléfono: ");
         String direccion = Entrada.leerTexto("Dirección: ");
-        String email = Entrada.leerTexto("Correo electrónico: ");
+        String email = Entrada.leerTextoObligatorio("Correo electrónico: ");
 
         adoptante.setDni(dni);
         adoptante.setNombre(nombre);
@@ -273,9 +273,9 @@ public class MenuAdoptantes {
         System.out.println("Adoptante seleccionado: "
                 + adoptante.getNombre() + " " + adoptante.getApellidos());
 
-        String especie = Entrada.leerTexto("Especie preferida: ");
-        String tamano = Entrada.leerTexto("Tamaño preferido: ");
-        int edadMaxima = Entrada.leerEntero("Edad máxima: ");
+        String especie = Entrada.leerTextoObligatorio("Especie preferida: ");
+        String tamano = Entrada.leerTextoObligatorio("Tamaño preferido: ");
+        int edadMaxima = Entrada.leerEnteroNoNegativo("Edad máxima: ");
 
         PreferenciaAdopcion preferencia = new PreferenciaAdopcion(
                 especie,
