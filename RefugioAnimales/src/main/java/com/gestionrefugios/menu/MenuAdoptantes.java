@@ -5,6 +5,7 @@ import com.gestionrefugios.modelo.Adoptante;
 import com.gestionrefugios.modelo.PreferenciaAdopcion;
 import com.gestionrefugios.servicios.AdoptanteServicio;
 import com.gestionrefugios.utilidades.Entrada;
+import com.gestionrefugios.utilidades.ExportacionJSON;
 import org.bson.types.ObjectId;
 
 import java.text.SimpleDateFormat;
@@ -32,6 +33,7 @@ public class MenuAdoptantes {
             System.out.println("5. Eliminar adoptante");
             System.out.println("6. Consultar por DNI");
             System.out.println("7. Añadir preferencia de adopción");
+            System.out.println("8. Exportar adoptantes a JSON");
             System.out.println("0. Volver al menú principal");
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
@@ -57,6 +59,9 @@ public class MenuAdoptantes {
                     break;
                 case 7:
                     agregarPreferencia();
+                    break;
+                case 8:
+                    exportarAdoptantesJSON();
                     break;
                 case 0:
                     System.out.println("Volviendo al menú principal...");
@@ -272,6 +277,19 @@ public class MenuAdoptantes {
         } else {
             System.out.println("No se ha podido añadir la preferencia.");
         }
+    }
+
+    // Exportar todos los adoptantes a un archivo JSON.
+    private void exportarAdoptantesJSON() {
+
+        List<Adoptante> adoptantes = adoptanteServicio.listarAdoptantes();
+
+        if (adoptantes.isEmpty()) {
+            System.out.println("No hay adoptantes para exportar.");
+            return;
+        }
+
+        ExportacionJSON.exportar(adoptantes, "adoptantes.json");
     }
 
     // Mostrar los datos de un adoptante y sus preferencias.
