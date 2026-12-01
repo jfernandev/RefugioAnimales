@@ -2,6 +2,7 @@
 package com.gestionrefugios.menu;
 
 import com.gestionrefugios.servicios.MetadatosServicio;
+import com.gestionrefugios.utilidades.Entrada;
 
 public class MenuMetadatos {
 
@@ -13,24 +14,43 @@ public class MenuMetadatos {
 
     public void mostrar() {
 
-        System.out.println("\n==================================");
-        System.out.println("       METADATOS DE MONGODB");
-        System.out.println("==================================");
-        System.out.println("1. Consultar metadatos");
-        System.out.println("0. Volver");
-        System.out.println("==================================");
+        int opcion;
 
-        int opcion = com.gestionrefugios.utilidades.Entrada
-                .leerEntero("Selecciona una opción: ");
+        do {
 
-        switch (opcion) {
-            case 1:
-                metadatosServicio.mostrarMetadatos();
-                break;
-            case 0:
-                break;
-            default:
-                System.out.println("Opción no válida.");
-        }
+            System.out.println("\n==================================");
+            System.out.println("       METADATOS DE MONGODB");
+            System.out.println("==================================");
+            System.out.println("1. Consultar metadatos");
+            System.out.println("2. Exportar metadatos a JSON");
+            System.out.println("3. Exportar metadatos a XML");
+            System.out.println("0. Volver");
+            System.out.println("==================================");
+
+            opcion = Entrada.leerEntero("Selecciona una opción: ");
+
+            switch (opcion) {
+
+                case 1:
+                    metadatosServicio.mostrarMetadatos();
+                    break;
+
+                case 2:
+                    metadatosServicio.exportarMetadatosJSON();
+                    break;
+
+                case 3:
+                    metadatosServicio.exportarMetadatosXML();
+                    break;
+
+                case 0:
+                    System.out.println("Volviendo al menú principal...");
+                    break;
+
+                default:
+                    System.out.println("Opción no válida.");
+            }
+
+        } while (opcion != 0);
     }
 }
