@@ -12,6 +12,7 @@ import org.bson.types.ObjectId;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Objects;
 
 public class AdopcionServicio {
 
@@ -111,15 +112,33 @@ public class AdopcionServicio {
     // Modificar una solicitud existente.
     public boolean actualizarAdopcion(Adopcion adopcion) {
 
-        if (adopcion == null || adopcion.getId() == null) {
+        if (adopcion == null || adopcion.getId() == null
+                || adopcion.getAnimalId() == null
+                || adopcion.getAdoptanteId() == null
+                || adopcion.getFechaSolicitud() == null) {
             return false;
         }
 
-        if (adopcionDAO.buscarPorId(adopcion.getId()) == null) {
+        Adopcion existente = adopcionDAO.buscarPorId(adopcion.getId());
+
+        if (existente == null
+                || "Aprobada".equalsIgnoreCase(existente.getEstado())
+                || !Objects.equals(adopcion.getEstado(), existente.getEstado())) {
             return false;
         }
 
-        return adopcionDAO.actualizar(adopcion);
+        if (animalDAO.buscarPorId(adopcion.getAnimalId()) == null
+                || adoptanteDAO.buscarPorId(adopcion.getAdoptanteId()) == null) {
+            return false;
+        }
+
+        // Actualizar únicamente los campos editables desde el menú.
+        existente.setAnimalId(adopcion.getAnimalId());
+        existente.setAdoptanteId(adopcion.getAdoptanteId());
+        existente.setFechaSolicitud(adopcion.getFechaSolicitud());
+        existente.setObservaciones(adopcion.getObservaciones());
+
+        return adopcionDAO.actualizar(existente);
     }
 
     // Aprobar una solicitud.
@@ -217,9 +236,26 @@ public class AdopcionServicio {
     }
 
     // Eliminar una solicitud.
+    // Eliminar una solicitud.
     public boolean eliminarAdopcion(ObjectId id) {
 
-        if (id == null || adopcionDAO.buscarPorId(id) == null) {
+        if (id == null) {
+            return false;
+        }
+
+        // Comprobar que la adopción existe.
+        Adopcion adopcion = adopcionDAO.buscarPorId(id);
+
+        if (adopcion == null) {
+            return false;
+        }
+
+        // No permitir eliminar adopciones aprobadas para conservar su historial.
+        if ("Aprobada".equalsIgnoreCase(adopcion.getEstado())) {
+            System.out.println(
+                    "No se puede eliminar una adopción aprobada. " +
+                            "Debe conservarse su historial."
+            );
             return false;
         }
 
