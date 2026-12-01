@@ -5,6 +5,7 @@ import com.gestionrefugios.modelo.Adopcion;
 import com.gestionrefugios.modelo.SeguimientoAdopcion;
 import com.gestionrefugios.servicios.AdopcionServicio;
 import com.gestionrefugios.utilidades.Entrada;
+import com.gestionrefugios.utilidades.ExportacionJSON;
 import org.bson.types.ObjectId;
 
 import java.text.SimpleDateFormat;
@@ -37,6 +38,7 @@ public class MenuAdopciones {
             System.out.println("9. Añadir seguimiento");
             System.out.println("10. Consultar seguimiento");
             System.out.println("11. Eliminar solicitud");
+            System.out.println("12. Exportar adopciones a JSON");
             System.out.println("0. Volver al menú principal");
 
             opcion = Entrada.leerEntero("Selecciona una opción: ");
@@ -74,6 +76,9 @@ public class MenuAdopciones {
                     break;
                 case 11:
                     eliminarSolicitud();
+                    break;
+                case 12:
+                    exportarAdopcionesJSON();
                     break;
                 case 0:
                     System.out.println("Volviendo al menú principal...");
@@ -463,6 +468,19 @@ public class MenuAdopciones {
         } else {
             System.out.println("No se ha podido eliminar la solicitud.");
         }
+    }
+
+    // Exportar todas las adopciones a un archivo JSON.
+    private void exportarAdopcionesJSON() {
+
+        List<Adopcion> adopciones = adopcionServicio.listarAdopciones();
+
+        if (adopciones.isEmpty()) {
+            System.out.println("No hay adopciones para exportar.");
+            return;
+        }
+
+        ExportacionJSON.exportar(adopciones, "adopciones.json");
     }
 
     // Mostrar los datos generales de una adopción.
